@@ -15,22 +15,10 @@ function App() {
 
   const fetchData = async (queryDate) => {
     try {
-      const myHeaders = new Headers();
-      myHeaders.append("Authorization", "Basic RzljaEEzSzF3NmRzK0N3SnhiL1JGb2VCU29XcE1BUkwyYU1rRThUUEtTRUlJbDFkanYyck1VdWI3UUFwQlAvOC9GNjRHZy9hSm80PQ==");
-      myHeaders.append("Cookie", "JSESSIONID=node0baq2q3668zvejyqjpz47x2y59128.node0");
-
-      const requestOptions = {
-        method: "GET",
-        headers: myHeaders,
-        redirect: "follow"
-      };
-
-      const response = await fetch(`https://ap11.ragic.com/thesunalley/product-management/3?PAGEID=R7X&where=${queryDate}`, requestOptions)
-      const result = await response.json();
-
-      const restockTimeElement = Object.values(result)
-        .map(item => item["時段選擇"])
-        .filter(Boolean); // 過濾掉 undefined
+      // 金鑰只在伺服器端（api/taken.js），這裡只拿到已被預約的時段
+      const response = await fetch(`/api/taken?date=${encodeURIComponent(queryDate)}`)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const { taken: restockTimeElement } = await response.json();
 
       setRestockTime(restockTimeElement)
 
@@ -46,8 +34,7 @@ function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const currentDate = value.format("YYYY/MM/DD")
-    const queryDate = `1000456,eq,${currentDate}`
-    fetchData(queryDate)
+    fetchData(currentDate)
 
   }, [value]); // 每次 value 被重新選擇時
 
